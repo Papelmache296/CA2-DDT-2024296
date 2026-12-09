@@ -31,9 +31,46 @@ contract TaxiBooking{
       BookingStatus status;
     }
 
+        //function that can receive payment in ETH
+        function bookTaxi() public payable {
+
+        //Checks that the payment is in wei and greater than zero    
+        require(msg.value > 0, "Fare must be higher than zero");
+
+        //Generates the booking ID
+        bookingCount++;
+
+        //creates a new booking and stores in the mapping
+        bookings[bookingCount] = Booking({
+            //Wallet address calling the function
+            passenger: msg.sender,
+            // (0) means that there is no driver assigned yet
+            driver: address(0),
+            //receives the payment 
+            fare: msg.value,
+            //boolean set to false to represent that neither of them confirmed the end of the journey
+            driverCompleted: false,
+            passengerConfirmed: false,
+            //boolean set to false to track when paymen was released and avoid double payment
+            paymentReleased: false,
+            //set the initial state of the booking status
+            status: BookingStatus.Requested
+        });
+        //creates a record every time a booking is created
+         emit BookingCreated(bookingCount, msg.sender, msg.value);
+    }
+    //variables for the event we want to record
+    event BookingCreated(
+        uint256 bookingId,
+        address passenger,
+        uint256 fare
+    );
+
     uint256 public bookingCount;
 
     mapping(uint256 => Booking) public bookings;
 
 
+
+   
 }

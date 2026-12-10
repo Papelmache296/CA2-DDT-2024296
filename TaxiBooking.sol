@@ -66,9 +66,24 @@ contract TaxiBooking{
         uint256 fare
     );
 
+    event BookingAccepted(uint256 bookingId, address driver);
+
     uint256 public bookingCount;
 
     mapping(uint256 => Booking) public bookings;
+
+    function acceptBooking(uint256 _bookingId) public {
+        Booking storage booking = bookings[_bookingId];
+
+        require(_bookingId > 0 && _bookingId <= bookingCount, "The booking does not exists");
+        require(booking.status == BookingStatus.Requested, "The booking is not available");
+
+        booking.driver = msg.sender;
+        booking.status = BookingStatus.Accepted;
+
+        emit BookingAccepted(_bookingId, msg.sender);
+
+    }
 
 
 

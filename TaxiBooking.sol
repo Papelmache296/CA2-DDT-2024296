@@ -105,6 +105,9 @@ contract TaxiBooking{
         //Only the bookings in the "Requested" state can be accepted
         require(booking.status == BookingStatus.Requested, "The booking is not available");
 
+        //checks that the passenger cannot accept its own booking
+        require(msg.sender != booking.passenger, "Only the driver can accept the booking");
+
         //Assigns the caller's wallet address as the driver
         booking.driver = msg.sender;
 
